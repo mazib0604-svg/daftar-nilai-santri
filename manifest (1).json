@@ -1,0 +1,25 @@
+{
+  "id": "/daftar-nilai-santri/",
+  "name": "Daftar Nilai Santri",
+  "short_name": "Nilai Santri",
+  "description": "Aplikasi pengelolaan data santri dan nilai pembelajaran.",
+  "start_url": "/daftar-nilai-santri/",
+  "scope": "/daftar-nilai-santri/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "ltr",
+  "lang": "id",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "prefer_related_applications": false,
+  "categories": [
+    "books",
+    "books &amp;amp; reference",
+    "business",
+    "developer",
+    "development",
+    "education",
+    "lifestyle",
+    "multimedia"
+  ]
+}
