@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="id">
 <head>
@@ -6,85 +7,547 @@
 <meta name="theme-color" content="#111111">
 <title>DAFTAR NILAI SANTRI</title>
 <link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#101010;--panel:#1b1b1b;--panel2:#252525;--gold:#d6b45c;--text:#f4f1e8;--muted:#aaa49a;--line:#383838}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:22px 18px;background:#090909;border-bottom:1px solid var(--line)}.brand{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:bold}
-h1{font-size:25px;margin:8px 0 4px}header p,.hint{color:var(--muted);font-size:13px;line-height:1.5;margin:5px 0}
-main{max-width:950px;margin:auto;padding:15px}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#090909;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:bold}
+h1{font-size:25px;margin:8px 0 4px}
+header p,.hint{color:var(--muted);font-size:13px;line-height:1.5;margin:5px 0}
+main{max-width:950px;margin:auto;padding:15px}
 button{border:0;border-radius:8px;padding:11px 14px;background:var(--gold);color:#17130a;font-weight:bold;cursor:pointer}
-.tab{white-space:nowrap;background:var(--panel);color:var(--text);border:1px solid var(--line)}.tab.active{background:var(--gold);color:#17130a}
-section{display:none}section.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:14px}
-h2{font-size:18px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+button:disabled{opacity:.5}
 input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#111;color:var(--text);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#542b2b;color:#ffe5e5}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item small{display:block;color:var(--muted);margin-top:4px}
-.empty{color:var(--muted);padding:12px 0;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);padding:13px;border-radius:9px}.stat strong{display:block;color:var(--gold);font-size:23px}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:440px;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--gold)}
-.score{width:90px;padding:9px}footer{text-align:center;color:#777;padding:20px;font-size:11px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.danger{background:#542b2b;color:#ffe5e5}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:12px}
+.tab{white-space:nowrap;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.tab.active{background:var(--gold);color:#17130a}
+section{display:none}
+section.active{display:block}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item small{display:block;color:var(--muted);margin-top:4px}
+.empty{color:var(--muted);padding:12px 0;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:var(--panel2);padding:13px;border-radius:9px}
+.stat strong{display:block;color:var(--gold);font-size:23px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:440px;font-size:13px}
+th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+th{color:var(--gold)}
+.score{width:90px;padding:9px}
+footer{text-align:center;color:#777;padding:20px;font-size:11px}
+#authArea{max-width:480px;margin:25px auto}
+.authTitle{color:var(--gold);text-align:center}
+.message{font-size:13px;color:var(--gold);line-height:1.5;margin-top:12px}
+#appArea{display:none}
 @media(max-width:430px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}}
-</style></head>
+</style>
+</head>
 <body>
-<header><div class="brand">DAFTAR NILAI SANTRI</div><h1>DAFTAR NILAI SANTRI</h1><p>Aplikasi pencatatan nilai santri</p></header>
+
+<header>
+<div class="brand">DAFTAR NILAI SANTRI</div>
+<h1>DAFTAR NILAI SANTRI</h1>
+<p>Aplikasi pencatatan nilai santri</p>
+</header>
+
 <main>
-<nav class="tabs">
-<button class="tab active" data-tab="beranda">Beranda</button><button class="tab" data-tab="santri">Data Santri</button><button class="tab" data-tab="mapel">Mata Pelajaran</button><button class="tab" data-tab="jenis">Jenis Penilaian</button><button class="tab" data-tab="nilai">Input Nilai</button><button class="tab" data-tab="rekap">Rekap Nilai</button>
+
+<!-- HALAMAN AKUN -->
+<div id="authArea">
+<div class="card">
+<h2 class="authTitle">Selamat Datang</h2>
+<p class="hint" style="text-align:center">Silakan masuk atau buat akun guru.</p>
+
+<div id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" placeholder="Alamat email">
+<label>Password</label>
+<input id="loginPassword" type="password" placeholder="Password">
+<div class="actions">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="showForm('register')">Daftar Guru</button>
+</div>
+<p class="hint"><a href="#" onclick="showForm('forgot');return false" style="color:var(--gold)">Lupa password?</a></p>
+</div>
+
+<div id="registerForm" style="display:none">
+<h2>Daftar Akun Guru</h2>
+<label>Nama lengkap</label>
+<input id="regName" placeholder="Nama lengkap guru">
+<label>Email</label>
+<input id="regEmail" type="email" placeholder="Alamat email">
+<label>Password</label>
+<input id="regPassword" type="password" minlength="6" placeholder="Minimal 6 karakter">
+<div class="actions">
+<button onclick="register()">Daftar</button>
+<button class="secondary" onclick="showForm('login')">Kembali</button>
+</div>
+</div>
+
+<div id="forgotForm" style="display:none">
+<h2>Reset Password</h2>
+<label>Email terdaftar</label>
+<input id="forgotEmail" type="email" placeholder="Alamat email">
+<div class="actions">
+<button onclick="forgotPassword()">Kirim Link Reset</button>
+<button class="secondary" onclick="showForm('login')">Kembali</button>
+</div>
+</div>
+
+<div id="authMessage" class="message"></div>
+</div>
+</div>
+
+<!-- APLIKASI -->
+<div id="appArea">
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div>
+<strong id="userName">Pengguna</strong>
+<div class="hint" id="userRole"></div>
+</div>
+<button class="danger" onclick="logout()">Keluar</button>
+</div>
+</div>
+
+<nav class="tabs" id="tabs">
+<button class="tab active" data-tab="beranda">Beranda</button>
+<button class="tab adminOnly" data-tab="santri">Data Santri</button>
+<button class="tab adminOnly" data-tab="mapel">Mata Pelajaran</button>
+<button class="tab" data-tab="jenis">Jenis Penilaian</button>
+<button class="tab" data-tab="nilai">Input Nilai</button>
+<button class="tab" data-tab="rekap">Rekap Nilai</button>
+<button class="tab adminOnly" data-tab="guru">Guru & Kelas</button>
 </nav>
-<section id="beranda" class="active"><div class="card"><h2>Ringkasan</h2><div class="stats"><div class="stat"><strong id="statSantri">0</strong><span>Santri</span></div><div class="stat"><strong id="statMapel">0</strong><span>Mata pelajaran</span></div><div class="stat"><strong id="statNilai">0</strong><span>Nilai tersimpan</span></div></div></div><div class="card"><h2>Selamat datang</h2><p class="hint">Input nilai massal per kelas. Data disimpan secara lokal di browser/perangkat ini. Sinkronisasi online belum tersedia.</p></div></section>
-<section id="santri"><div class="card"><h2>Tambah Data Santri</h2><div class="grid"><div><label>Nama santri</label><input id="namaSantri" placeholder="Nama lengkap"></div><div><label>Kelas</label><input id="kelasSantri" placeholder="Contoh: 1A"></div><div><label>Nomor induk (opsional)</label><input id="nisSantri" placeholder="Nomor induk"></div></div><div class="actions"><button onclick="tambahSantri()">Simpan Santri</button></div></div><div class="card"><h2>Daftar Santri</h2><div id="daftarSantri"></div><div class="actions"><button class="secondary" onclick="eksporSantriExcel()">Ekspor Data Santri ke Excel</button></div><p class="hint">File berisi nama santri, kelas, dan nomor induk (NIS).</p></div></section>
-<section id="mapel"><div class="card"><h2>Tambah Mata Pelajaran</h2><label>Nama mata pelajaran</label><input id="namaMapel" placeholder="Contoh: Fiqih"><div class="actions"><button onclick="tambahMapel()">Simpan Mata Pelajaran</button></div></div><div class="card"><h2>Daftar Mata Pelajaran</h2><div id="daftarMapel"></div></div></section>
-<section id="jenis"><div class="card"><h2>Tambah Jenis Penilaian</h2><label>Nama penilaian</label><input id="namaJenis" placeholder="Contoh: Ulangan Harian, PTS, PAS"><div class="actions"><button onclick="tambahJenis()">Simpan Jenis</button></div><p class="hint">Ulangan Harian, PTS, dan PAS tersedia secara bawaan.</p></div><div class="card"><h2>Daftar Jenis Penilaian</h2><div id="daftarJenis"></div></div></section>
-<section id="nilai"><div class="card"><h2>Input Nilai</h2><p class="hint">Pilih kelas, mata pelajaran, dan jenis penilaian. Isi nilai semua santri di tabel, lalu simpan sekaligus.</p><div class="grid"><div><label>Kelas</label><select id="pilihKelas" onchange="buatTabelInput()"></select></div><div><label>Mata pelajaran</label><select id="pilihMapel" onchange="buatTabelInput()"></select></div><div><label>Jenis penilaian</label><select id="pilihJenis" onchange="buatTabelInput()"></select></div></div><div id="areaInputMassal" class="tablewrap" style="margin-top:14px"></div><div class="actions"><button onclick="simpanNilaiMassal()">Simpan Semua Nilai</button></div><p class="hint">Nilai yang sudah ada akan ditampilkan dan diperbarui, bukan digandakan. Kolom kosong dilewati.</p></div></section>
-<section id="rekap"><div class="card"><h2>Rekap Nilai</h2><label>Filter santri</label><select id="filterSantri" onchange="tampilRekap()"></select><div class="tablewrap"><table><thead><tr><th>Santri</th><th>Kelas</th><th>Mapel</th><th>Penilaian</th><th>Nilai</th><th></th></tr></thead><tbody id="tabelNilai"></tbody></table></div><div id="kosongRekap" class="empty">Belum ada nilai yang disimpan.</div><div class="actions"><button class="secondary" onclick="eksporRekapExcel()">Ekspor Rekap Nilai ke Excel</button><button class="secondary" onclick="eksporData()">Unduh Cadangan Data (JSON)</button></div><p class="hint">Ekspor menghasilkan file CSV yang dapat dibuka menggunakan Microsoft Excel atau aplikasi spreadsheet lainnya.</p></div></section>
-</main><footer>DAFTAR NILAI SANTRI • Input nilai massal • Penyimpanan lokal</footer>
+
+<section id="beranda" class="active">
+<div class="card">
+<h2>Ringkasan</h2>
+<div class="stats">
+<div class="stat"><strong id="statSantri">0</strong><span>Santri</span></div>
+<div class="stat"><strong id="statMapel">0</strong><span>Mata pelajaran</span></div>
+<div class="stat"><strong id="statNilai">0</strong><span>Nilai tersimpan</span></div>
+</div>
+</div>
+<div class="card">
+<h2>Selamat datang</h2>
+<p class="hint">Data tersimpan secara online melalui Supabase.</p>
+</div>
+</section>
+
+<section id="santri">
+<div class="card">
+<h2>Tambah Data Santri</h2>
+<div class="grid">
+<div><label>Nama santri</label><input id="namaSantri" placeholder="Nama lengkap"></div>
+<div><label>Kelas</label><input id="kelasSantri" placeholder="Contoh: 1A"></div>
+<div><label>Nomor induk</label><input id="nisSantri" placeholder="NIS (opsional)"></div>
+</div>
+<div class="actions"><button onclick="tambahSantri()">Simpan Santri</button></div>
+</div>
+<div class="card">
+<h2>Daftar Santri</h2>
+<div id="daftarSantri"></div>
+<button class="secondary" onclick="eksporSantriExcel()">Ekspor Santri CSV</button>
+</div>
+</section>
+
+<section id="mapel">
+<div class="card">
+<h2>Tambah Mata Pelajaran</h2>
+<label>Nama mata pelajaran</label>
+<input id="namaMapel" placeholder="Contoh: Fiqih">
+<div class="actions"><button onclick="tambahMapel()">Simpan Mata Pelajaran</button></div>
+</div>
+<div class="card"><h2>Daftar Mata Pelajaran</h2><div id="daftarMapel"></div></div>
+</section>
+
+<section id="jenis">
+<div class="card">
+<h2>Tambah Jenis Penilaian</h2>
+<label>Nama penilaian</label>
+<input id="namaJenis" placeholder="Contoh: Ulangan Harian">
+<div class="actions"><button onclick="tambahJenis()">Simpan Jenis</button></div>
+</div>
+<div class="card"><h2>Daftar Jenis Penilaian</h2><div id="daftarJenis"></div></div>
+</section>
+
+<section id="nilai">
+<div class="card">
+<h2>Input Nilai Massal</h2>
+<div class="grid">
+<div><label>Kelas</label><select id="pilihKelas" onchange="buatTabelInput()"></select></div>
+<div><label>Mata pelajaran</label><select id="pilihMapel" onchange="buatTabelInput()"></select></div>
+<div><label>Jenis penilaian</label><select id="pilihJenis" onchange="buatTabelInput()"></select></div>
+</div>
+<div id="areaInputMassal" class="tablewrap" style="margin-top:14px"></div>
+<div class="actions"><button onclick="simpanNilaiMassal()">Simpan Semua Nilai</button></div>
+<p class="hint">Isi nilai 0–100. Kolom kosong dilewati.</p>
+</div>
+</section>
+
+<section id="rekap">
+<div class="card">
+<h2>Rekap Nilai</h2>
+<label>Filter santri</label>
+<select id="filterSantri" onchange="tampilRekap()"></select>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Santri</th><th>Kelas</th><th>Mapel</th><th>Penilaian</th><th>Nilai</th><th></th></tr></thead>
+<tbody id="tabelNilai"></tbody>
+</table>
+</div>
+<div id="kosongRekap" class="empty">Belum ada nilai.</div>
+<div class="actions">
+<button class="secondary" onclick="eksporRekapExcel()">Ekspor Rekap CSV</button>
+</div>
+</div>
+</section>
+
+<section id="guru">
+<div class="card">
+<h2>Penugasan Kelas Guru</h2>
+<p class="hint">Pilih guru dan kelas untuk memberikan akses.</p>
+<label>Guru</label>
+<select id="pilihGuru"></select>
+<label>Kelas</label>
+<select id="pilihKelasGuru"></select>
+<div class="actions"><button onclick="tugaskanGuru()">Tugaskan Kelas</button></div>
+</div>
+<div class="card">
+<h2>Daftar Guru dan Penugasannya</h2>
+<div id="daftarGuru"></div>
+</div>
+</section>
+
+</div>
+</main>
+<footer>DAFTAR NILAI SANTRI • Sistem pencatatan nilai online</footer>
+
 <script>
-const KEY="ibpg_data_v1",awal={santri:[],mapel:[],jenis:["Ulangan Harian","PTS","PAS"],nilai:[]};
-function muatData(){try{const p=JSON.parse(localStorage.getItem(KEY));return p?{santri:p.santri||[],mapel:p.mapel||[],jenis:p.jenis||awal.jenis,nilai:p.nilai||[]}:JSON.parse(JSON.stringify(awal))}catch(e){return JSON.parse(JSON.stringify(awal))}}
-let db=muatData();
-function idBaru(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function aman(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function simpanData(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function pindahTab(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));render()}
+const SUPABASE_URL="https://hwbbtmdpvbzxpxbtlhzy.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_GVYR-yPgJPEH9RPUznu0_Q_BKxsyMmZ";
+const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let user=null,profile=null;
+let db={santri:[],mapel:[],jenis:[],nilai:[],kelas:[],guru:[],tugas:[]};
+
+function msg(t){document.getElementById("authMessage").textContent=t}
+function showForm(n){
+["login","register","forgot"].forEach(x=>document.getElementById(x+"Form").style.display=x===n?"block":"none");
+msg("");
+}
+function aman(t){return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function el(id){return document.getElementById(id)}
+function pindahTab(id){
+document.querySelectorAll("#appArea section").forEach(s=>s.classList.toggle("active",s.id===id));
+document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+render();
+}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>pindahTab(b.dataset.tab)));
-function tambahSantri(){let nama=document.getElementById("namaSantri").value.trim(),kelas=document.getElementById("kelasSantri").value.trim(),nis=document.getElementById("nisSantri").value.trim();if(!nama||!kelas){alert("Nama dan kelas wajib diisi.");return}db.santri.push({id:idBaru(),nama,kelas,nis});document.getElementById("namaSantri").value=document.getElementById("kelasSantri").value=document.getElementById("nisSantri").value="";simpanData()}
-function hapusSantri(id){if(!confirm("Hapus santri ini beserta nilai miliknya?"))return;db.santri=db.santri.filter(x=>x.id!==id);db.nilai=db.nilai.filter(x=>x.santriId!==id);simpanData()}
-function tambahMapel(){let nama=document.getElementById("namaMapel").value.trim();if(!nama)return alert("Isi nama mata pelajaran.");if(db.mapel.some(x=>x.nama.toLowerCase()===nama.toLowerCase()))return alert("Mata pelajaran sudah ada.");db.mapel.push({id:idBaru(),nama});document.getElementById("namaMapel").value="";simpanData()}
-function hapusMapel(id){if(!confirm("Hapus mata pelajaran dan nilai terkait?"))return;db.mapel=db.mapel.filter(x=>x.id!==id);db.nilai=db.nilai.filter(x=>x.mapelId!==id);simpanData()}
-function tambahJenis(){let nama=document.getElementById("namaJenis").value.trim();if(!nama)return alert("Isi nama penilaian.");if(db.jenis.some(x=>x.toLowerCase()===nama.toLowerCase()))return alert("Jenis sudah ada.");db.jenis.push(nama);document.getElementById("namaJenis").value="";simpanData()}
-function hapusJenis(n){if(awal.jenis.includes(n))return alert("Jenis bawaan tidak dapat dihapus.");if(!confirm("Hapus jenis dan nilai terkait?"))return;db.jenis=db.jenis.filter(x=>x!==n);db.nilai=db.nilai.filter(x=>x.jenis!==n);simpanData()}
-function isiSelect(el,arr,placeholder){let old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+arr.map(x=>`<option value="${aman(x.value)}">${aman(x.label)}</option>`).join("");if(arr.some(x=>String(x.value)===old))el.value=old}
-function buatTabelInput(){let kelas=document.getElementById("pilihKelas").value,area=document.getElementById("areaInputMassal");if(!kelas){area.innerHTML='<div class="empty">Pilih kelas terlebih dahulu.</div>';return}let daftar=db.santri.filter(s=>s.kelas===kelas);if(!daftar.length){area.innerHTML='<div class="empty">Belum ada santri di kelas ini.</div>';return}let mid=document.getElementById("pilihMapel").value,jenis=document.getElementById("pilihJenis").value;area.innerHTML='<table><thead><tr><th>No.</th><th>Nama Santri</th><th>Nilai (0–100)</th></tr></thead><tbody>'+daftar.map((s,i)=>{let n=db.nilai.find(x=>x.santriId===s.id&&x.mapelId===mid&&x.jenis===jenis);return `<tr><td>${i+1}</td><td>${aman(s.nama)}<br><small>${aman(s.kelas)}</small></td><td><input class="score" type="number" min="0" max="100" inputmode="decimal" placeholder="Nilai" data-santri="${aman(s.id)}" value="${n?n.nilai:""}"></td></tr>`}).join("")+'</tbody></table>'}
-function simpanNilaiMassal(){let kelas=document.getElementById("pilihKelas").value,mid=document.getElementById("pilihMapel").value,jenis=document.getElementById("pilihJenis").value;if(!kelas||!mid||!jenis)return alert("Pilih kelas, mata pelajaran, dan jenis penilaian.");let inputs=[...document.querySelectorAll("#areaInputMassal input[data-santri]")];if(!inputs.length)return alert("Daftar santri belum tersedia.");let count=0,skip=0;inputs.forEach(inp=>{let raw=inp.value.trim();if(raw===""){skip++;return}let v=Number(raw);if(!Number.isFinite(v)||v<0||v>100){skip++;return}let sid=inp.dataset.santri,old=db.nilai.find(n=>n.santriId===sid&&n.mapelId===mid&&n.jenis===jenis);if(old)old.nilai=v;else db.nilai.push({id:idBaru(),santriId:sid,mapelId:mid,jenis,nilai:v,ket:""});count++});if(!count)return alert("Belum ada nilai valid. Isi nilai 0 sampai 100.");localStorage.setItem(KEY,JSON.stringify(db));render();alert(count+" nilai berhasil disimpan."+(skip?" "+skip+" kolom kosong/tidak valid dilewati.":""))}
-function hapusNilai(id){if(!confirm("Hapus nilai ini?"))return;db.nilai=db.nilai.filter(x=>x.id!==id);simpanData()}
-function tampilRekap(){let f=document.getElementById("filterSantri");if(!f)return;let list=db.nilai.filter(n=>!f.value||n.santriId===f.value);document.getElementById("kosongRekap").style.display=list.length?"none":"block";document.getElementById("tabelNilai").innerHTML=list.map(n=>{let s=db.santri.find(x=>x.id===n.santriId),m=db.mapel.find(x=>x.id===n.mapelId);return `<tr><td>${aman(s?.nama||"—")}</td><td>${aman(s?.kelas||"—")}</td><td>${aman(m?.nama||"—")}</td><td>${aman(n.jenis)}</td><td><b>${n.nilai}</b></td><td><button class="danger" onclick="hapusNilai('${n.id}')">Hapus</button></td></tr>`}).join("")}
-function unduhCSV(namaFile,baris){let csv=baris.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n'),isi='\uFEFF'+csv,dataUrl='data:text/csv;charset=utf-8,'+encodeURIComponent(isi),a=document.createElement('a');a.href=dataUrl;a.download=namaFile;document.body.appendChild(a);a.click();a.remove()}
-function eksporSantriExcel(){if(!db.santri.length)return alert("Belum ada data santri untuk diekspor.");let rows=[["No","Nama Santri","Kelas","Nomor Induk (NIS)"],...db.santri.map((s,i)=>[i+1,s.nama,s.kelas,s.nis||""])];unduhCSV("data-santri.csv",rows);alert("Data santri disiapkan dalam format CSV yang dapat dibuka di Excel.")}
-function eksporRekapExcel(){if(!db.nilai.length)return alert("Belum ada nilai untuk diekspor.");let rows=[["No","Nama Santri","Kelas","Mata Pelajaran","Jenis Penilaian","Nilai"],...db.nilai.map((n,i)=>{let s=db.santri.find(x=>x.id===n.santriId),m=db.mapel.find(x=>x.id===n.mapelId);return [i+1,s?.nama||"",s?.kelas||"",m?.nama||"",n.jenis,n.nilai]})];unduhCSV("rekap-nilai.csv",rows);alert("Rekap nilai disiapkan dalam format CSV yang dapat dibuka di Excel.")}
-function eksporData(){let isi=JSON.stringify(db,null,2),dataUrl="data:application/json;charset=utf-8,"+encodeURIComponent(isi),a=document.createElement("a");a.href=dataUrl;a.download="cadangan-data-santri.json";document.body.appendChild(a);a.click();a.remove()}
-function render(){
-document.getElementById("statSantri").textContent=db.santri.length;document.getElementById("statMapel").textContent=db.mapel.length;document.getElementById("statNilai").textContent=db.nilai.length;
-document.getElementById("daftarSantri").innerHTML=db.santri.length?db.santri.map(s=>`<div class="item"><div><b>${aman(s.nama)}</b><small>Kelas ${aman(s.kelas)}${s.nis?" • NIS "+aman(s.nis):""}</small></div><button class="danger" onclick="hapusSantri('${s.id}')">Hapus</button></div>`).join(""):'<div class="empty">Belum ada data santri.</div>';
-document.getElementById("daftarMapel").innerHTML=db.mapel.length?db.mapel.map(m=>`<div class="item"><b>${aman(m.nama)}</b><button class="danger" onclick="hapusMapel('${m.id}')">Hapus</button></div>`).join(""):'<div class="empty">Belum ada mata pelajaran.</div>';
-document.getElementById("daftarJenis").innerHTML=db.jenis.map(j=>`<div class="item"><b>${aman(j)}</b>${awal.jenis.includes(j)?'<small>Bawaan</small>':`<button class="danger" onclick="hapusJenis('${aman(j)}')">Hapus</button>`}</div>`).join("");
-let classes=[...new Set(db.santri.map(s=>s.kelas))].sort();
-isiSelect(document.getElementById("pilihKelas"),classes.map(x=>({value:x,label:x})),"Pilih kelas");
-isiSelect(document.getElementById("pilihMapel"),db.mapel.map(x=>({value:x.id,label:x.nama})),"Pilih mata pelajaran");
-isiSelect(document.getElementById("pilihJenis"),db.jenis.map(x=>({value:x,label:x})),"Pilih penilaian");
-let filter=document.getElementById("filterSantri"),old=filter.value;
-filter.innerHTML='<option value="">Semua santri</option>'+db.santri.map(s=>`<option value="${aman(s.id)}">${aman(s.nama)}</option>`).join("");
-if(db.santri.some(s=>s.id===old))filter.value=old;
-buatTabelInput();tampilRekap();
+
+async function login(){
+let email=el("loginEmail").value.trim(),password=el("loginPassword").value;
+if(!email||!password)return msg("Isi email dan password.");
+let {error}=await supabaseClient.auth.signInWithPassword({email,password});
+if(error)return msg(error.message);
+await cekSesi();
+}
+
+async function register(){
+let name=el("regName").value.trim(),email=el("regEmail").value.trim(),password=el("regPassword").value;
+if(!name||!email||password.length<6)return msg("Isi nama, email, dan password minimal 6 karakter.");
+let {error}=await supabaseClient.auth.signUp({
+email,password,
+options:{data:{full_name:name}}
+});
+if(error)return msg(error.message);
+msg("Pendaftaran berhasil. Silakan buka email untuk verifikasi sebelum login.");
+showForm("login");
+}
+
+async function forgotPassword(){
+let email=el("forgotEmail").value.trim();
+if(!email)return msg("Masukkan email terlebih dahulu.");
+let {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+redirectTo:location.origin+location.pathname
+});
+if(error)return msg(error.message);
+msg("Link reset password telah dikirim ke email.");
+}
+
+async function logout(){
+await supabaseClient.auth.signOut();
+user=null;profile=null;
+el("appArea").style.display="none";
+el("authArea").style.display="block";
+showForm("login");
+}
+
+async function cekSesi(){
+let {data:{session}}=await supabaseClient.auth.getSession();
+if(!session){el("appArea").style.display="none";el("authArea").style.display="block";return}
+user=session.user;
+let {data:p,error}=await supabaseClient.from("profiles").select("*").eq("id",user.id).single();
+if(error||!p){msg("Profil pengguna belum tersedia. Hubungi admin.");return}
+if(p.status!=="approved"){await supabaseClient.auth.signOut();msg("Akun belum aktif.");return}
+profile=p;
+el("authArea").style.display="none";
+el("appArea").style.display="block";
+el("userName").textContent=p.full_name||user.email;
+el("userRole").textContent=p.role==="admin"?"Administrator":"Guru";
+document.querySelectorAll(".adminOnly").forEach(x=>x.style.display=p.role==="admin"?"":"none");
+await muatSemua();
+}
+
+async function muatSemua(){
+let [cl,st,su,as,gr,tc,pr]=await Promise.all([
+supabaseClient.from("classes").select("*").order("name"),
+supabaseClient.from("students").select("*").order("name"),
+supabaseClient.from("subjects").select("*").order("name"),
+supabaseClient.from("assessment_types").select("*").order("name"),
+supabaseClient.from("grades").select("*"),
+supabaseClient.from("teacher_classes").select("*"),
+profile.role==="admin"?supabaseClient.from("profiles").select("*").eq("role","teacher"):Promise.resolve({data:[]})
+]);
+for(let r of [cl,st,su,as,gr,tc,pr])if(r.error){alert("Gagal memuat data: "+r.error.message);return}
+db.kelas=cl.data||[];
+db.santri=(st.data||[]).map(s=>({...s,nama:s.name,nis:s.student_number,kelasId:s.class_id,kelas:db.kelas.find(c=>c.id===s.class_id)?.name||""}));
+db.mapel=su.data||[];
+db.jenis=(as.data||[]).map(x=>x.name);
+db.nilai=(gr.data||[]).map(g=>({
+...g,santriId:g.student_id,mapelId:g.subject_id,
+jenis:g.assessment_type,nilai:g.score
+}));
+db.tugas=tc.data||[];
+db.guru=pr.data||[];
+if(profile.role==="teacher"){
+let ids=db.tugas.filter(t=>t.teacher_id===user.id).map(t=>t.class_id);
+db.kelas=db.kelas.filter(c=>ids.includes(c.id));
+db.santri=db.santri.filter(s=>ids.includes(s.class_id));
 }
 render();
+}
+
+async function tambahSantri(){
+let nama=el("namaSantri").value.trim(),kelas=el("kelasSantri").value.trim(),nis=el("nisSantri").value.trim();
+if(!nama||!kelas)return alert("Nama dan kelas wajib diisi.");
+let {data:c,error:ce}=await supabaseClient.from("classes").select("*").eq("name",kelas).maybeSingle();
+if(ce)return alert(ce.message);
+if(!c){
+let r=await supabaseClient.from("classes").insert({name:kelas}).select().single();
+if(r.error)return alert(r.error.message);
+c=r.data;
+}
+let {error}=await supabaseClient.from("students").insert({name:nama,class_id:c.id,student_number:nis||null});
+if(error)return alert(error.message);
+el("namaSantri").value=el("kelasSantri").value=el("nisSantri").value="";
+await muatSemua();
+}
+
+async function hapusSantri(id){
+if(!confirm("Hapus santri beserta seluruh nilainya?"))return;
+let {error:e}=await supabaseClient.from("grades").delete().eq("student_id",id);
+if(e)return alert(e.message);
+let {error}=await supabaseClient.from("students").delete().eq("id",id);
+if(error)return alert(error.message);
+await muatSemua();
+}
+
+async function tambahMapel(){
+let nama=el("namaMapel").value.trim();
+if(!nama)return alert("Isi nama mata pelajaran.");
+let {error}=await supabaseClient.from("subjects").insert({name:nama});
+if(error)return alert(error.message);
+el("namaMapel").value="";
+await muatSemua();
+}
+
+async function hapusMapel(id){
+if(!confirm("Hapus mata pelajaran beserta nilainya?"))return;
+let {error:e}=await supabaseClient.from("grades").delete().eq("subject_id",id);
+if(e)return alert(e.message);
+let {error}=await supabaseClient.from("subjects").delete().eq("id",id);
+if(error)return alert(error.message);
+await muatSemua();
+}
+
+async function tambahJenis(){
+let nama=el("namaJenis").value.trim();
+if(!nama)return alert("Isi jenis penilaian.");
+let {error}=await supabaseClient.from("assessment_types").insert({name:nama});
+if(error)return alert(error.message);
+el("namaJenis").value="";
+await muatSemua();
+}
+
+async function hapusJenis(n){
+if(!confirm("Hapus jenis penilaian ini?"))return;
+let {error:e}=await supabaseClient.from("grades").delete().eq("assessment_type",n);
+if(e)return alert(e.message);
+let {error}=await supabaseClient.from("assessment_types").delete().eq("name",n);
+if(error)return alert(error.message);
+await muatSemua();
+}
+
+function isiSelect(node,arr,placeholder){
+let old=node.value;
+node.innerHTML=`<option value="">${placeholder}</option>`+arr.map(x=>`<option value="${aman(x.value)}">${aman(x.label)}</option>`).join("");
+if(arr.some(x=>String(x.value)===old))node.value=old;
+}
+
+function buatTabelInput(){
+let cid=Number(el("pilihKelas").value),area=el("areaInputMassal");
+if(!cid){area.innerHTML='<div class="empty">Pilih kelas terlebih dahulu.</div>';return}
+let daftar=db.santri.filter(s=>s.class_id===cid);
+if(!daftar.length){area.innerHTML='<div class="empty">Belum ada santri di kelas ini.</div>';return}
+let mid=Number(el("pilihMapel").value),jenis=el("pilihJenis").value;
+area.innerHTML='<table><thead><tr><th>No.</th><th>Nama Santri</th><th>Nilai</th></tr></thead><tbody>'+
+daftar.map((s,i)=>{
+let n=db.nilai.find(x=>x.student_id===s.id&&x.subject_id===mid&&x.assessment_type===jenis);
+return `<tr><td>${i+1}</td><td>${aman(s.name)}</td><td><input class="score" type="number" min="0" max="100" inputmode="decimal" data-santri="${s.id}" value="${n?n.score:""}" placeholder="Nilai"></td></tr>`;
+}).join("")+'</tbody></table>';
+}
+
+async function simpanNilaiMassal(){
+let cid=Number(el("pilihKelas").value),mid=Number(el("pilihMapel").value),jenis=el("pilihJenis").value;
+if(!cid||!mid||!jenis)return alert("Pilih kelas, mapel, dan jenis penilaian.");
+let inputs=[...document.querySelectorAll("#areaInputMassal input[data-santri]")],count=0;
+for(let inp of inputs){
+if(inp.value.trim()==="")continue;
+let score=Number(inp.value);
+if(!Number.isFinite(score)||score<0||score>100)continue;
+let sid=Number(inp.dataset.santri);
+let old=db.nilai.find(n=>n.student_id===sid&&n.subject_id===mid&&n.assessment_type===jenis);
+let result;
+if(old){
+result=await supabaseClient.from("grades").update({score,created_by:user.id}).eq("id",old.id);
+}else{
+result=await supabaseClient.from("grades").insert({
+student_id:sid,subject_id:mid,class_id:cid,
+academic_year:new Date().getFullYear().toString(),
+semester:"1",assessment_type:jenis,score,created_by:user.id
+});
+}
+if(result.error)return alert("Gagal menyimpan nilai: "+result.error.message);
+count++;
+}
+if(!count)return alert("Belum ada nilai valid untuk disimpan.");
+await muatSemua();
+alert(count+" nilai berhasil disimpan.");
+}
+
+async function hapusNilai(id){
+if(!confirm("Hapus nilai ini?"))return;
+let {error}=await supabaseClient.from("grades").delete().eq("id",id);
+if(error)return alert(error.message);
+await muatSemua();
+}
+
+async function tugaskanGuru(){
+let tid=el("pilihGuru").value,cid=Number(el("pilihKelasGuru").value);
+if(!tid||!cid)return alert("Pilih guru dan kelas.");
+let {error}=await supabaseClient.from("teacher_classes").insert({teacher_id:tid,class_id:cid});
+if(error)return alert(error.message);
+await muatSemua();
+alert("Kelas berhasil ditugaskan.");
+}
+
+async function hapusTugas(id){
+if(!confirm("Hapus penugasan kelas ini?"))return;
+let {error}=await supabaseClient.from("teacher_classes").delete().eq("id",id);
+if(error)return alert(error.message);
+await muatSemua();
+}
+
+function tampilRekap(){
+let f=el("filterSantri");if(!f)return;
+let list=db.nilai.filter(n=>!f.value||String(n.student_id)===f.value);
+el("kosongRekap").style.display=list.length?"none":"block";
+el("tabelNilai").innerHTML=list.map(n=>{
+let s=db.santri.find(x=>x.id===n.student_id),m=db.mapel.find(x=>x.id===n.subject_id);
+return `<tr><td>${aman(s?.name||"—")}</td><td>${aman(s?.kelas||"—")}</td><td>${aman(m?.name||"—")}</td><td>${aman(n.assessment_type)}</td><td><b>${n.score}</b></td><td><button class="danger" onclick="hapusNilai(${n.id})">Hapus</button></td></tr>`;
+}).join("");
+}
+
+function unduhCSV(nama,rows){
+let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+let a=document.createElement("a");
+a.href="data:text/csv;charset=utf-8,"+encodeURIComponent("\uFEFF"+csv);
+a.download=nama;a.click();
+}
+function eksporSantriExcel(){
+if(!db.santri.length)return alert("Belum ada data.");
+unduhCSV("data-santri.csv",[["No","Nama","Kelas","NIS"],...db.santri.map((s,i)=>[i+1,s.name,s.kelas,s.student_number])]);
+}
+function eksporRekapExcel(){
+if(!db.nilai.length)return alert("Belum ada nilai.");
+unduhCSV("rekap-nilai.csv",[["No","Santri","Kelas","Mapel","Penilaian","Nilai"],...db.nilai.map((n,i)=>{
+let s=db.santri.find(x=>x.id===n.student_id),m=db.mapel.find(x=>x.id===n.subject_id);
+return [i+1,s?.name||"",s?.kelas||"",m?.name||"",n.assessment_type,n.score];
+})]);
+}
+
+function render(){
+el("statSantri").textContent=db.santri.length;
+el("statMapel").textContent=db.mapel.length;
+el("statNilai").textContent=db.nilai.length;
+
+el("daftarSantri").innerHTML=db.santri.length?db.santri.map(s=>
+`<div class="item"><div><b>${aman(s.name)}</b><small>Kelas ${aman(s.kelas)} ${s.student_number?"• NIS "+aman(s.student_number):""}</small></div><button class="danger" onclick="hapusSantri(${s.id})">Hapus</button></div>`
+).join(""):'<div class="empty">Belum ada santri.</div>';
+
+el("daftarMapel").innerHTML=db.mapel.map(m=>
+`<div class="item"><b>${aman(m.name)}</b><button class="danger" onclick="hapusMapel(${m.id})">Hapus</button></div>`
+).join("")||'<div class="empty">Belum ada mata pelajaran.</div>';
+
+el("daftarJenis").innerHTML=db.jenis.map(j=>
+`<div class="item"><b>${aman(j)}</b><span></span></div>`
+).join("")||'<div class="empty">Belum ada jenis penilaian.</div>';
+
+isiSelect(el("pilihKelas"),db.kelas.map(x=>({value:x.id,label:x.name})),"Pilih kelas");
+isiSelect(el("pilihMapel"),db.mapel.map(x=>({value:x.id,label:x.name})),"Pilih mata pelajaran");
+isiSelect(el("pilihJenis"),db.jenis.map(x=>({value:x,label:x})),"Pilih penilaian");
+
+let f=el("filterSantri"),old=f.value;
+f.innerHTML='<option value="">Semua santri</option>'+db.santri.map(s=>`<option value="${s.id}">${aman(s.name)}</option>`).join("");
+if(db.santri.some(s=>String(s.id)===old))f.value=old;
+
+if(profile.role==="admin"){
+isiSelect(el("pilihGuru"),db.guru.map(g=>({value:g.id,label:g.full_name||g.id})),"Pilih guru");
+isiSelect(el("pilihKelasGuru"),db.kelas.map(c=>({value:c.id,label:c.name})),"Pilih kelas");
+el("daftarGuru").innerHTML=db.guru.map(g=>{
+let assigned=db.tugas.filter(t=>t.teacher_id===g.id);
+return `<div class="item"><div><b>${aman(g.full_name||"Guru")}</b><small>${aman(g.id)}</small>${assigned.map(t=>{
+let c=db.kelas.find(x=>x.id===t.class_id);
+return `<small>${aman(c?.name||"Kelas")} <button class="danger" onclick="hapusTugas(${t.id})">Lepas</button></small>`;
+}).join("")}</div></div>`;
+}).join("")||'<div class="empty">Belum ada akun guru.</div>';
+}
+buatTabelInput();tampilRekap();
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(cekSesi,0);
+});
+cekSesi();
 </script>
-  <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register(
-      "/daftar-nilai-santri/sw.js"
-    );
-  });
+
+<script>
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("/daftar-nilai-santri/sw.js");
+});
 }
 </script>
 </body>
