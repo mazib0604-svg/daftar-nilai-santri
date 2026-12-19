@@ -11,16 +11,16 @@
   "lang": "id",
   "background_color": "#111111",
   "theme_color": "#111111",
-  "prefer_related_applications": false,
-  "categories": [
-    "books",
-    "books &amp;amp; reference",
-    "business",
-    "developer",
-    "development",
-    "education",
-    "lifestyle",
-    "multimedia"
+  "icons": [
+    {
+      "src": "/daftar-nilai-santri/icon.PNG",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/daftar-nilai-santri/icon-512.PNG",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
-
