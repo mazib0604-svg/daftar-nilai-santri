@@ -10,5 +10,16 @@
   "dir": "ltr",
   "lang": "id",
   "background_color": "#111111",
-  "theme_color": "#111111"
+  "theme_color": "#111111",
+  "prefer_related_applications": false,
+  "categories": [
+    "books",
+    "books &amp; reference",
+    "business",
+    "developer",
+    "development",
+    "education",
+    "lifestyle",
+    "multimedia"
+  ]
 }
