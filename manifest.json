@@ -1,4 +1,3 @@
-
 {
   "id": "/daftar-nilai-santri/",
   "name": "Daftar Nilai Santri",
@@ -7,6 +6,9 @@
   "start_url": "/daftar-nilai-santri/",
   "scope": "/daftar-nilai-santri/",
   "display": "standalone",
+  "orientation": "any",
+  "dir": "ltr",
+  "lang": "id",
   "background_color": "#111111",
   "theme_color": "#111111"
 }
