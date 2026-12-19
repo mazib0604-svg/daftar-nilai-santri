@@ -12,6 +12,14 @@
   "background_color": "#111111",
   "theme_color": "#111111",
   "prefer_related_applications": false,
+  "icons": [
+  {
+      "src": "https://www.pwabuilder.com/assets/icons/icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+  }
+]
   "categories": [
     "books",
     "books &amp;amp; reference",
